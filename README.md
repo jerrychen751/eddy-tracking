@@ -197,7 +197,7 @@ data/             per-study medallion layers (gitignored, regenerable):
     silver/       processed stages (eddy_id, eddy_track, collocate_pace,
                   pigments, gulf_stream, eddy_dynamics)
     gold/         analysis-ready eddy-pigment and eddy-plankton tables, and the
-                  plankton ring table that research_paper/figures.ipynb reads
+                  plankton ring table that research_paper/0_figures.ipynb reads
 src/eddy_tracking/
   cli.py          the eddy-tracking command, which maps a tool name to its module
   config.py       analysis.yaml and settings.yaml readers, medallion path helpers for notebooks, METADATA_COLS
@@ -212,7 +212,8 @@ src/eddy_tracking/
                   vendored eddy identification and tracking package
 scripts/          analysis scripts that read the tool outputs
 notebooks/        exploratory notebooks, numbered by kind (see notebooks/README.md), and archive/
-research_paper/   paper figure and analysis notebooks
+research_paper/   paper notebooks: 0_figures.ipynb draws the figures, and the notebook numbered N
+                  holds the detail and supplemental figures behind Figure N
 research_updates/ dated advisor update notebooks
 conferences/      poster notebooks: space_week.ipynb and se_bgc.ipynb
 slurm/            HPC job script that runs one command or one run.sh
