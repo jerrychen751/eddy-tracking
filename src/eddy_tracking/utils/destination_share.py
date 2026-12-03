@@ -51,8 +51,7 @@ def bin_days_and_radius(days: pd.Series, radius_fraction: pd.Series) -> tuple[pd
 
 
 def summarize_by_eddy(table: pd.DataFrame, value: str, keys: list[str], n_bootstrap: int, seed: int, min_eddies: int) -> pd.DataFrame:
-    # keys must include polarity, because track ids repeat across polarities. Each eddy is averaged once per group, the eddies then count equally, and the 95% interval comes from resampling whole eddies.
-    # A group with fewer than min_eddies eddies keeps its count but no mean or interval
+    # keys must include polarity, because track ids repeat across polarities. Each eddy is averaged once per group, the eddies then count equally, and the 95% interval comes from resampling whole eddies. A group with fewer than min_eddies eddies keeps its count but no mean or interval
     eddy_means = cast(pd.Series, table.dropna(subset=[value]).groupby(keys + ['track_id'], observed=True)[value].mean())
     rng = np.random.default_rng(seed)
     rows = []

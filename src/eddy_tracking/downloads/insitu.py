@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import argparse
 import concurrent.futures as cf
-import datetime as dt
 import warnings
 from pathlib import Path
 from typing import cast
