@@ -19,6 +19,7 @@ import xarray as xr
 
 from eddy_tracking.downloads.auth import load_cmems_credentials
 from eddy_tracking.utils.cli import add_region_arguments, write_settings
+from eddy_tracking.utils.files import write_netcdf_atomically
 
 PLATFORM_NAMES = {"GL": "glider", "CT": "ctd", "XB": "xbt"}
 
@@ -180,10 +181,7 @@ def build_profile_file(out_dir: Path, files: list[Path], lon_range, lat_range, d
         },
     )
     encoding = {name: {"zlib": True, "complevel": 4} for name in ("PRES", "TEMP", "PSAL")}
-    target = out_dir / "profiles.nc"
-    partial = target.with_suffix(".nc.part")
-    profiles.to_netcdf(partial, encoding=encoding)
-    partial.rename(target)
+    write_netcdf_atomically(profiles, out_dir / "profiles.nc", encoding=encoding)
     print(
         "output_file: profiles.nc\n"
         f"profiles: {profiles.sizes['N_PROF']}\n"

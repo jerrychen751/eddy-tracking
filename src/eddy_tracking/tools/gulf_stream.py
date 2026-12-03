@@ -25,6 +25,7 @@ from eddy_tracking.preprocess.streamline import (
 from eddy_tracking.preprocess.swot import index_swot_files_by_date
 from eddy_tracking.preprocess.tracks import load_track_observations
 from eddy_tracking.utils.cli import write_settings
+from eddy_tracking.utils.files import write_parquet_atomically
 
 
 def main(argv: list[str]) -> None:
@@ -65,7 +66,7 @@ def main(argv: list[str]) -> None:
         }))
     streamline_df = pd.concat(streamline_rows, ignore_index=True)
     streamline_df["date"] = pd.to_datetime(streamline_df["date"])
-    streamline_df.to_parquet(out_dir / "streamline.parquet", index=False)
+    write_parquet_atomically(streamline_df, out_dir / "streamline.parquet")
     print(
         "output_file: streamline.parquet\n"
         "median_centerline_latitude_degrees_north: "
@@ -91,7 +92,7 @@ def main(argv: list[str]) -> None:
             "movement": (birth_side + death_side) if birth_side and death_side else "",
         })
     movement_df = pd.DataFrame(movement_rows)
-    movement_df.to_parquet(out_dir / "eddy_movement.parquet", index=False)
+    write_parquet_atomically(movement_df, out_dir / "eddy_movement.parquet")
     counts = movement_df["movement"].replace("", "unknown").value_counts().to_dict()
     print(
         "output_file: eddy_movement.parquet\n"

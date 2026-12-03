@@ -16,7 +16,8 @@ def write_parquet_atomically(table: pd.DataFrame, out_path: Path) -> None:
 
 
 def write_netcdf_atomically(dataset: xr.Dataset, out_path: Path, encoding: dict | None = None) -> None:
-    tmp_path = out_path.with_suffix(".tmp.nc")
+    # Not *.nc, so a reader never takes the partial file of a run killed before the rename as data
+    tmp_path = out_path.with_name(out_path.name + ".part")
     try:
         dataset.to_netcdf(tmp_path, encoding=encoding)
         tmp_path.rename(out_path)

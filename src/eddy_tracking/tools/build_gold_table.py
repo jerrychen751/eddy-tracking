@@ -16,6 +16,7 @@ from eddy_tracking.packages.sdp import PIGMENTS
 from eddy_tracking.preprocess.streamline import compute_signed_distance_km, index_centerlines_by_date
 from eddy_tracking.preprocess.tracks import load_track_observations
 from eddy_tracking.utils.cli import write_settings
+from eddy_tracking.utils.files import write_parquet_atomically
 
 POLARITY_VALUES = {"anticyclone": 0, "cyclone": 1}
 
@@ -256,7 +257,7 @@ def main(argv: list[str]) -> None:
             f"background_path: {background_path}"
         )
 
-    eddy_days.to_parquet(args.out, index=False)
+    write_parquet_atomically(eddy_days, args.out)
     print(
         f"output_path: {args.out}\n"
         f"rows_written: {len(eddy_days)}\n"

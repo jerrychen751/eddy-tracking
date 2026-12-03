@@ -99,8 +99,11 @@ def identify_one(
     ):
         raise ValueError("Some step in eddy identification went wrong")
 
-    anticyclones.write_file(filename=str(anticyclone_output_path))
-    cyclones.write_file(filename=str(cyclone_output_path))
+    # A killed run must not leave a partial file under the final name, because the check above would then skip the day for good
+    for eddies, output_path in ((anticyclones, anticyclone_output_path), (cyclones, cyclone_output_path)):
+        partial_path = output_path.with_name(output_path.name + ".part")
+        eddies.write_file(filename=str(partial_path))
+        partial_path.rename(output_path)
     return anticyclone_output_path, cyclone_output_path
 
 

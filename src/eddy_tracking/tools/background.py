@@ -26,6 +26,7 @@ from eddy_tracking.preprocess.swot import (
 )
 from eddy_tracking.preprocess.tracks import is_in_any_contour, load_date_eddy_index
 from eddy_tracking.utils.cli import write_settings
+from eddy_tracking.utils.files import write_parquet_atomically
 
 
 def compute_background_means(
@@ -175,7 +176,7 @@ def main(argv: list[str]) -> None:
     out = pd.DataFrame(rows)
     out = out[["date"] + [f"bg_mean_{c}" for c in PIGMENTS.values()] + ["n_bg_pixels"]]
     out_path = args.out / "bg_mean.parquet"
-    out.to_parquet(out_path, index=False)
+    write_parquet_atomically(cast(pd.DataFrame, out), out_path)
     print(
         f"output_path: {out_path}\n"
         f"dates_written: {len(out)}"

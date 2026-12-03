@@ -39,7 +39,7 @@ def subset_to_bbox_ds(
     lat_range: tuple[float, float],
 ) -> None:
     """
-    Write the lon_range and lat_range subset of ds to output_path as NetCDF, through a ".tmp.nc" sibling renamed into place.
+    Write the lon_range and lat_range subset of ds to output_path as NetCDF, through a ".part" sibling renamed into place.
 
     Handles both ascending and descending latitude coordinates. Calls ``.load()`` before writing because a remote xarray dataset must be in memory before NetCDF serialization. lon_range and lat_range are (low, high) in degrees east and degrees north.
     """

@@ -16,6 +16,7 @@ from argopy.errors import DataNotFound
 from argopy.utils import list_standard_variables
 
 from eddy_tracking.utils.cli import add_region_arguments, write_settings
+from eddy_tracking.utils.files import write_netcdf_atomically, write_parquet_atomically
 
 
 # GDAC index rows (one per profile file) inside the box [lon0, lon1, lat0, lat1, start, end], for the core and the synthetic BGC index
@@ -30,7 +31,7 @@ def download_argo_index(box: list, profile_sets: list[str], out_dir: Path) -> in
         index = ArgoIndex(index_file=index_file).load()
         index.query.box(box)
         frame = index.to_dataframe()
-        frame.to_parquet(path, index=False)
+        write_parquet_atomically(frame, path)
         print(f"output_file: {path.name}\nprofiles: {len(frame)}\nfloats: {frame['wmo'].nunique()}")
         n_total += len(frame)
     return n_total
@@ -82,8 +83,7 @@ def download_argo_profiles(index_box: list, profile_sets: list[str], chunk_days:
                 points["PSAL"] = points["PSAL"].where(points["PSAL_QC"].isin([1, 2]))
                 points = points.drop_vars(sorted(set(points.data_vars) - set(list_standard_variables())))
             window_profiles = points.argo.point2profile()
-            window_profiles.to_netcdf(window_path.with_suffix(".nc.part"))
-            window_path.with_suffix(".nc.part").rename(window_path)
+            write_netcdf_atomically(window_profiles, window_path)
             print(f"window: {window_start:%Y-%m-%d}\nprofiles: {window_profiles.sizes['N_PROF']}")
 
         # point2profile stores a variable that is constant within every profile of its window per profile only, so TEMP_QC can be per level in one window and per profile in the next; such a variable goes back onto the levels of its profiles. Windows also differ in their deepest level count, and the outer join pads the shorter ones. Both fill the way point2profile pads a short profile, NaN values and QC 99999.
@@ -99,11 +99,9 @@ def download_argo_profiles(index_box: list, profile_sets: list[str], chunk_days:
             fill_value={str(v): 99999 for v in windows[0].data_vars if str(v).endswith("_QC")},
         )
         profiles = profiles.assign_coords(N_PROF=np.arange(profiles.sizes["N_PROF"]))
-        tmp = path.with_suffix(".nc.part")
-        profiles.to_netcdf(tmp)
+        write_netcdf_atomically(profiles, path)
         for window in windows:
             window.close()
-        tmp.rename(path)
         shutil.rmtree(window_dir)
         print(f"output_file: {filename}\nprofiles: {profiles.sizes['N_PROF']}\nlevels: {profiles.sizes['N_LEVELS']}")
         saved += 1

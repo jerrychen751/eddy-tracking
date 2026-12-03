@@ -14,6 +14,7 @@ from eddy_tracking.config import METADATA_COLS
 from eddy_tracking.packages.sdp import run_sdp_on_pace_l3
 from eddy_tracking.preprocess.ancillary import read_ancillary_grids
 from eddy_tracking.utils.cli import write_settings
+from eddy_tracking.utils.files import write_parquet_atomically
 
 
 def process_eddy(
@@ -45,7 +46,7 @@ def process_eddy(
     for col_idx, column in enumerate(METADATA_COLS):
         pigments.insert(col_idx, column, observations[column].to_numpy())  # pyright: ignore[reportAttributeAccessIssue]
 
-    pigments.to_parquet(out_path, index=False)
+    write_parquet_atomically(pigments, out_path)
 
     n_dates = observations["date"].nunique()  # pyright: ignore[reportAttributeAccessIssue]
     print(

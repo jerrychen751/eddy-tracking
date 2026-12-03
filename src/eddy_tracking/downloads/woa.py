@@ -4,11 +4,13 @@ from __future__ import annotations
 
 import argparse
 from pathlib import Path
+from typing import cast
 
 import pandas as pd
 import xarray as xr
 
 from eddy_tracking.utils.cli import write_settings
+from eddy_tracking.utils.files import write_netcdf_atomically
 
 
 # woa23_monthly.nc holds t_an (in situ temperature, °C) and s_an (practical salinity) on (month, depth, lat, lon); one OPeNDAP request per month and variable reads only the region
@@ -41,7 +43,5 @@ def main(argv: list[str]) -> None:
         months.append(xr.merge(fields))
     climatology = xr.concat(months, dim=pd.Index(range(1, 13), name="month"))
     climatology.attrs = {"source": f"World Ocean Atlas 2023, {args.period}, 1.00 degree, objectively analyzed monthly means"}
-    tmp = path.with_suffix(".nc.part")
-    climatology.to_netcdf(tmp)
-    tmp.rename(path)
+    write_netcdf_atomically(cast(xr.Dataset, climatology), path)
     print(f"status: complete\noutput_file: {path.name}\ndepth_levels: {climatology.sizes['depth']}")

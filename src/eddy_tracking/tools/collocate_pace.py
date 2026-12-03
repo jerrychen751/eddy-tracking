@@ -28,6 +28,7 @@ from eddy_tracking.preprocess.tracks import (
     mask_pixels_inside_contour,
 )
 from eddy_tracking.utils.cli import write_settings
+from eddy_tracking.utils.files import write_parquet_atomically
 from eddy_tracking.utils.geography import calculate_dist_to_point
 from eddy_tracking.utils.subset import parse_date_range
 
@@ -246,7 +247,7 @@ def main(argv: list[str]) -> None:
 
         out_dir = output_dirs[polarity]
         out_path = out_dir / f"eddy_{track_id}_rrs.parquet"
-        observations.to_parquet(out_path, index=False)
+        write_parquet_atomically(observations, out_path)
         n_written += 1
 
         n_dates = observations["date"].nunique()

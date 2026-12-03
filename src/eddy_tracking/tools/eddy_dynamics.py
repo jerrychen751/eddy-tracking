@@ -7,6 +7,7 @@ The DUACS/MIOST source variable is named relative_vorticity, but in the files us
 import argparse
 import datetime as dt
 from pathlib import Path
+from typing import cast
 
 import numpy as np
 import pandas as pd
@@ -15,6 +16,7 @@ from scipy.interpolate import RegularGridInterpolator
 from eddy_tracking.preprocess.swot import find_nearest_swot_file, index_swot_files_by_date, load_rossby_field
 from eddy_tracking.preprocess.tracks import load_track_observations, mask_pixels_inside_contour
 from eddy_tracking.utils.cli import write_settings
+from eddy_tracking.utils.files import write_parquet_atomically
 
 
 def compute_rossby_stats(
@@ -96,7 +98,7 @@ def write_dynamics(dynamics_dir: Path, dynamics: pd.DataFrame) -> None:
         out_dir = dynamics_dir / polarity
         out_dir.mkdir(parents=True, exist_ok=True)
         out = dynamics[dynamics["polarity"] == polarity].copy()
-        out.to_parquet(out_dir / "dynamics.parquet", index=False)
+        write_parquet_atomically(cast(pd.DataFrame, out), out_dir / "dynamics.parquet")
         print(
             f"output_path: {out_dir / 'dynamics.parquet'}\n"
             f"rows_written: {len(out)}"
